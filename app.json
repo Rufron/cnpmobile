@@ -36,17 +36,17 @@
       ]
     ],
     "backgroundColor": "#f4f3ef",
-    "owner": "worksonmylocals-team",
+    "owner": "brianupande",
     "extra": {
       "eas": {
-        "projectId": "06b7be7c-8731-4607-a42b-bb19d69492cd"
+        "projectId": "e0536802-c61c-4ca6-9666-fd158894872c"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/06b7be7c-8731-4607-a42b-bb19d69492cd"
+      "url": "https://u.expo.dev/e0536802-c61c-4ca6-9666-fd158894872c"
     }
   }
 }
