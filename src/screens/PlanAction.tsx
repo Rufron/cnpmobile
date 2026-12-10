@@ -187,6 +187,8 @@ function RecordForm({
 }) {
   const [qty, setQty] = useState(String(plan.total_kg_required ?? ""));
   const [reason, setReason] = useState("");
+  // null until typed: follows the shortfall, the usual amount taken back
+  const [returned, setReturned] = useState<string | null>(null);
   const [method, setMethod] = useState("Broadcast");
   const [weather, setWeather] = useState("Dry / Sunny");
   const [busy, setBusy] = useState(false);
@@ -199,12 +201,14 @@ function RecordForm({
   const applied = Number(qty);
   const full = !planned || !Number.isFinite(applied)
     || applied >= planned - Math.max(planned * 0.01, 0.5);
+  const returnedText = returned ?? (full ? "0" : (planned - applied).toFixed(1));
+  const backKg = full ? 0 : Math.max(Number(returnedText) || 0, 0);
 
   async function submit() {
-    if (!full && !reason.trim()) { toast("Please give a reason"); return; }
+    if (!full && !reason.trim() && !backKg) { toast("Please give a reason"); return; }
     const ok = await confirmIfWanted(
       "Record this application?",
-      `${qty} Kg of ${productName(plan)} on ${plan.block}. This moves stock and cannot be undone from the app.`,
+      `${qty} Kg of ${productName(plan)} on ${plan.block}${backKg ? `, ${backKg} Kg back to the store` : ""}. This moves stock and cannot be undone from the app.`,
     );
     if (!ok) return;
     setBusy(true);
@@ -233,6 +237,7 @@ function RecordForm({
         application_method: method,
         weather_conditions: weather,
         operators,
+        returned_to_store: backKg,
       }, { meta: { section, block: plan.block, product: productCode(plan), product_name: productName(plan) } });
       toast("Application recorded: " + r.name);
       onBack();
@@ -269,6 +274,9 @@ function RecordForm({
         <View>
           <InputLabel>Reason it was not done in full</InputLabel>
           <FieldInput placeholder="e.g. ran out of stock" value={reason} onChangeText={setReason} />
+          <InputLabel>Returned to store (Kg)</InputLabel>
+          <FieldInput value={returnedText} onChangeText={setReturned} keyboardType="numeric" />
+          <Meta>Unused fertilizer taken back to the store. It goes back into stock when you submit.</Meta>
         </View>
       )}
 
